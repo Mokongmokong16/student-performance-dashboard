@@ -1,3 +1,4 @@
+*.json
 joshact7/
 venv/
 __pycache__/
