@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Performance Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<h2>🏆 Top Performing Student</h2>
+<p>
+    <strong>{{ top_student }}</strong> achieved the highest score of 
+    <strong>{{ top_score }}</strong> in <strong>{{ top_subject }}</strong>.
+</p>
+
+<h2>Filter by Subject</h2>
+<form method="get" action="/dashboard/">
+    <select name="subject" onchange="this.form.submit()">
+        <option value="All" {% if selected_subject == "All" %}selected{% endif %}>All</option>
+        {% for subject in subjects_list %}
+            <option value="{{ subject }}" {% if selected_subject == subject %}selected{% endif %}>
+                {{ subject }}
+            </option>
+        {% endfor %}
+    </select>
+</form>
+
+<h2>🏆 Student Ranking</h2>
+<table border="1" cellpadding="8">
+<tr>
+    <th>Rank</th>
+    <th>Name</th>
+    <th>Subject</th>
+    <th>Score</th>
+    <th>Exam Date</th>
+</tr>
+
+{% for student in students %}
+<tr>
+    <td>{{ forloop.counter }}</td>
+    <td>{{ student.name }}</td>
+    <td>{{ student.subject }}</td>
+    <td>{{ student.score }}</td>
+    <td>{{ student.exam_date }}</td>
+</tr>
+{% endfor %}
+</table>
+
+<br><br>
+<hr>
+
+<h2>Student Scores</h2>
+<canvas id="scoreChart"></canvas>
+
+<script>
+const names = JSON.parse('{{ names|escapejs }}');
+const scores = JSON.parse('{{ scores|escapejs }}');
+const subjects = JSON.parse('{{ subjects|escapejs }}');
+const exam_dates = JSON.parse('{{ exam_dates|escapejs }}');
+
+const ctx = document.getElementById('scoreChart');
+
+new Chart(ctx, {
+    type: 'pie',
+    data: {
+        labels: names.map((name, i) => `${name}`),
+        datasets: [{
+            label: 'Scores',
+            data: scores,
+            backgroundColor: [
+                'rgba(255, 99, 132, 0.6)',
+                'rgba(54, 162, 235, 0.6)',
+                'rgba(255, 206, 86, 0.6)',
+                'rgba(75, 192, 192, 0.6)',
+                'rgba(153, 102, 255, 0.6)',
+                'rgba(255, 159, 64, 0.6)'
+            ],
+            borderColor: 'rgba(255,255,255,1)',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        plugins: {
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        const i = context.dataIndex;
+                        return `${names[i]}: ${scores[i]} | Subject: ${subjects[i]} | Exam: ${exam_dates[i]}`;
+                    }
+                }
+            }
+        }
+    }
+});
+</script>
+
+</body>
+</html>
